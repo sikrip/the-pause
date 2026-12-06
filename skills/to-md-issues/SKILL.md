@@ -36,7 +36,7 @@ Each issue is written as a separate markdown file under:
 
 Stubs already under `issues/` mean the change is in progress and the plan was amended (`to-prd`
 amends the PRD first). Read every existing stub, and find which are already implemented:
-`implement-change` leaves one commit per issue with the subject its commit template gives, `NN: <title>` by default, and a HITL issue done by hand is committed under the same subject. A HITL issue that was a decision leaves no commit: ask the user which of those are settled. If the PRD carries `> Status: implemented`, stop, whether or not the close kept the stubs: the change is closed or has merged. `grill-change`'s step 1 says how to tell which — a closed change has its close commit reverted first, a merged one needs a new name.
+`implement-change` leaves one commit per issue with the subject its commit template gives, `NN: <title>` by default, and a HITL issue done by hand is committed under the same subject. A HITL issue that was a decision leaves no commit: ask the user which of those are settled. If the PRD carries `> Status: implemented` or `> Status: shipped`, stop, whether or not the close kept the stubs: the change is closed or has merged. `grill-change`'s step 1 says how to tell which — a closed change has its close commit reverted first, a merged one needs a new name.
 
 - **Numbers are permanent.** Commits and review rounds cite them. Never renumber and never reuse a
   number; new stubs are numbered after the highest existing one, and gaps are fine.

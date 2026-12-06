@@ -49,8 +49,8 @@ Optional positional arg:
 ## Preconditions — halt on any failure
 
 1. The spec resolves (above), and the change is not closed already: a PRD that carries
-   `> Status: implemented` means the close commit is on this branch. Halt and point at "After the
-   close commit" below; this skill is not re-run on a closed branch.
+   `> Status: implemented` or `> Status: shipped` means the close commit is on this branch. Halt and
+   point at "After the close commit" below; this skill is not re-run on a closed branch.
 2. The current branch is not the integration branch. The branch that is checked out, and on which
    the spec resolved, is the change branch; the close is a commit on it.
 3. The change has been reviewed as it stands: the highest `<spec-dir>/reviews/round-NN.md` carries
@@ -157,6 +157,8 @@ nothing reads. Report, do not fix.
 - **PRD:** insert or replace a line at the very top of the file (under the H1 if it has one):
   `> Status: implemented — <YYYY-MM-DD>`. If the PRD already carries a `Status:` line
   saying `planned`, `in progress` or similar, replace it. Never append a second one.
+  A project may reword the line to `shipped` when it releases; the lane skills' state checks accept
+  either word.
 - **ADRs the change introduced or amended:** ensure a `Status:` line exists under the H1. Use
   `Status: Accepted — <YYYY-MM-DD>`. If an ADR states that it supersedes
   another, make sure the superseded ADR carries `Status: Superseded by ADR-NNNN`. Do not rewrite

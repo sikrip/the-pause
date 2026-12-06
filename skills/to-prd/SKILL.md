@@ -32,9 +32,9 @@ Re-grill finding from review, merge request feedback that changes what is built,
 mind. This session holds the amendment, not the original grilling, so regenerating the PRD from the
 conversation would silently drop everything that was not re-discussed.
 
-- Read the existing PRD in full first. If it carries `> Status: implemented`, stop: the change is
-  closed or has merged. `grill-change`'s step 1 says how to tell which — a closed change has its
-  close commit reverted first, a merged one needs a new feature name.
+- Read the existing PRD in full first. If it carries `> Status: implemented` or `> Status: shipped`,
+  stop: the change is closed or has merged. `grill-change`'s step 1 says how to tell which — a
+  closed change has its close commit reverted first, a merged one needs a new feature name.
 - Change only the sections the reopened decision touches. Leave every other line as it is.
 - User stories keep their numbers, because issue stubs cite them. Add new stories at the end of the
   list. A story that no longer holds is struck through with a one-line reason, not deleted.
