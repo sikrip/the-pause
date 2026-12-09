@@ -78,8 +78,11 @@ as designed rather than accreted. A conforming slice that leaves a 300-line func
 one representative piece by hand first, then use it as the seed for the plan. If you can't explain the
 change to someone else, you haven't earned enough understanding to automate it.
 
-**Subagents** are for independent read-only research only — never more than six per task. The one
-exception is `implement-change`, which spawns one writing subagent per item, one at a time.
+**Subagents** are for independent read-only research: use one when a question means reading across
+many files and only the conclusion is needed, and stay in-session for a handful of lookups. Writing
+stays in the main session, because two writers in one working tree overwrite each other and nobody
+reviews the join. The one exception is `implement-change`, which spawns one writing subagent per
+item, one at a time.
 **Prefer enforcement over prose:** whenever a rule can be checked mechanically — a lint rule, a
 type-checker setting, a pre-commit hook — configure the tool instead of writing the rule here.
 Instruction files are context, not enforcement.

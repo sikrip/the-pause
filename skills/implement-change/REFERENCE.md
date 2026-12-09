@@ -95,80 +95,39 @@ The `<bundle>` is assembled in this exact order:
    Context: read <comma-separated paths> before starting. Read the project root CLAUDE.md too if present.
    ```
    If there are no context docs, just emit `Context: read the project root CLAUDE.md if present.`
-3. The full scenario-test guidance, inline:
+3. The test guidance, inline:
 
    ```
    Use the /tdd skill for the red-green-refactor loop. You are unattended: where it
    says to confirm or get approval from the user, decide from the work item and name
-   the decision in your return message. Write scenario tests first.
+   the decision in your return message.
 
-   Tests must describe plausible domain scenarios in language a domain reader
-   would recognise — never the production code's structure, internal constants,
-   or branch shape.
-
-   BAD: test_calls_parse_response_with_empty_list  (names an internal helper)
-   GOOD: test_returns_not_found_for_unknown_id  (names a domain outcome)
-
-   BAD: test_calls_spark_createDataFrame_once  (names an internal Spark call)
-   GOOD: test_rerunning_with_same_input_produces_identical_output  (names idempotency)
-
-   BAD: test_sets_status_to_transient_on_timeout  (names an internal field)
-   GOOD: test_transient_error_is_not_cached_so_next_run_retries  (names cache behavior)
-
-   Rules:
-   - Prefer real captured fixtures (PDFs, JSON, HTML) over synthetic per-test
-     inputs whenever the scenario is "what happens in production". Synthetic
-     inputs are fine only for genuinely abstract scenarios (empty input, missing
-     required field).
-   - One test = one scenario. If the test name needs "and" or commas, split it.
-   - If a test failure ever invites "I'll just update the test to match the new
-     code", that test was implementation-mirroring. Replace it with a scenario test.
-   - If you cannot name a scenario in domain language, do NOT invent one by
-     reading the production code. List the unclear scenarios under "open questions"
-     in your final summary; the orchestrator will halt for the user to resolve them.
+   Tests follow the project's testing rules (.claude/rules/testing.md where present):
+   each one names a domain scenario, not the structure of the code. If you cannot
+   name a scenario in domain language, do not invent one from the production code:
+   list it under "open questions" and the orchestrator will halt for the user.
    ```
-4. A dependency-hygiene directive, inline:
+4. The test-tier directive, inline. Substitute the resolved tier commands for this project:
    ```
-   If this item adds or upgrades a dependency, do NOT hand-pick a version
-   string. Use the project's SDK/framework install resolver so the version
-   matches the installed runtime — e.g. `npx expo install <pkg>` for Expo
-   projects (never `npm install <pkg>@<ver>`); the framework's own add command
-   otherwise. A hand-pinned version even one SDK too new can install,
-   type-check, and bundle cleanly, yet silently fail native autolinking and
-   crash at runtime ("Cannot find native module ..."). After adding, confirm
-   the installed version matches the SDK's expected version before claiming
-   done — and flag a verification gate if the dependency is native (it needs a
-   real device/build to confirm).
-   ```
-5. The test-tier directive, inline. Substitute the resolved tier commands for this project:
-   ```
-   Tests are ranked into three tiers. Put each test you write in the right one,
-   and run only what this directive tells you to run.
-
-   - unit        — no process boundary: no real IO, database, JVM, container,
-                   browser or network. Mocked at the boundary. Milliseconds.
-   - integration — real but local infrastructure: database, Spark/JVM, docker,
-                   message broker, filesystem fixtures. No external network.
+   Tests are in three tiers:
+   - unit        — no real IO, database, JVM, container, browser or network.
+   - integration — real but local infrastructure, no external network.
    - e2e         — full stack, external services, real credentials.
 
-   Decide a test's tier by: this project's config or existing markers/paths
-   first; otherwise the behavioural definition above. A test that constructs a
-   real session, container, driver or connection is integration however it is
-   filed — if you write one, mark or place it so the tier commands select it.
+   Follow the project's existing markers or paths where it has them. A test that
+   builds a real session, container, driver or connection is integration however it
+   is filed; mark or place it so the tier commands select it. Use the cheapest tier
+   that can express the scenario.
 
-   Prefer the cheapest tier that can express the scenario. Do not reach for real
-   infrastructure to test logic that a boundary mock covers; do not fake away a
-   boundary the scenario is actually about.
+   Commands:
+     your own new tests:  <tests.<tier>.select>
+     the whole unit tier: <tests.unit.all>
 
-   Run, while you work:
-     - your own new tests:  <tests.<tier>.select>
-     - the whole unit tier: <tests.unit.all>
-
-   Do NOT run the whole integration or e2e tier. They are slow and the
-   orchestrator runs them once at the end of the whole change, not per item.
-   Report which tier each new test file belongs to in your final summary.
+   The orchestrator runs the whole integration and e2e tiers once, at the end of the
+   change, because they are slow: leave them to it. Report each new test file's tier
+   in your final summary.
    ```
-6. **Rework lane only** — the rework directive, inline (omit in the feature lane):
+5. **Rework lane only** — the rework directive, inline (omit in the feature lane):
    ```
    This is a rework step. Observable behaviour must not change. The
    characterisation tests from step 0 are the definition of "unchanged": never
@@ -182,35 +141,37 @@ The `<bundle>` is assembled in this exact order:
    ```
    For step 0 itself, replace the directive with:
    ```
-   This is step 0 of a rework: write characterisation tests that pin the CURRENT
+   This is step 0 of a rework: write characterisation tests that pin the current
    behaviour of the code the later steps will refactor, at the boundaries the
    Acceptance section names. Do not modify production code. The tests must pass
    against the code as it is now; a failing test here means you have described
    behaviour the code does not have.
    ```
-7. The in-place workflow directive:
+6. The in-place workflow directive:
    ```
-   You are working in-place on the current checkout. The branch is already checked out
-   by the orchestrator — DO NOT create or switch branches. DO NOT run `git checkout`,
-   `git switch`, `git branch`, or any other branch-mutating command.
+   You are working in place on the branch the orchestrator checked out. Stay on it:
+   no `git checkout`, `git switch`, `git branch` or other branch command, and no
+   commit. Leave your changes uncommitted in the working tree. The orchestrator
+   runs the tests and commits when they pass, and it halts the run if the branch
+   or HEAD has moved.
 
-   DO NOT edit the planning files — the PRD, the issue stubs, the rework ticket,
-   CONTEXT.md, the ADRs — not even to tick an acceptance checkbox. Report which
-   criteria you satisfied in your return message instead. If one of them is wrong
-   or cannot be met, say so there; do not change it.
+   The planning files — the PRD, the issue stubs, the rework ticket, CONTEXT.md, the
+   ADRs — are the bar your work is measured against, so they are not yours to edit,
+   not even to tick an acceptance checkbox. Report which criteria you satisfied in
+   your return message. If one is wrong or cannot be met, say so there.
 
    Hold your own diff to the project CLAUDE.md code-shape rules and name anything
-   you left unresolved in your return message. DO NOT COMMIT. Leave all changes
-   uncommitted in the working tree. The orchestrator runs the tests and commits
-   on your behalf when they pass.
+   you left unresolved in your return message.
    ```
-8. The return-message directive:
+7. The return-message directive:
    ```
    Return in your final message: (1) one-paragraph summary of what was built,
    (2) the list of files you changed (paths only), (3) the list of new test files
    you wrote (paths only), (4) open questions, (5) any acceptance criteria you
-   could not satisfy. Do NOT report a branch name or commit — the orchestrator
-   owns those.
+   could not satisfy, (6) problems with the task or the environment that you had
+   to work around — a missing fixture, a command that fails, a tool that is not
+   installed, a work item that contradicts the code — or "none". Leave out branch
+   names and commits: the orchestrator owns those.
    ```
 
 ### Push-back extension
@@ -235,7 +196,8 @@ Path: `.claude/implement-change-state.json` (gitignored).
   "feature_branch": "rework/PROJ-123",
   "integration_branch": "develop",
   "issues": {
-    "00": { "status": "merged",        "commit": "abc123" },
+    "00": { "status": "merged",        "commit": "abc123",
+            "problems": ["pytest-xdist is not installed; ran the unit tier serially"] },
     "01": { "status": "in-review",     "halt_reason": "unit tier: 2 failures in test_orders_merge.py",
             "report": "<the agent's return message, verbatim>" },
     "02": { "status": "pending" }
@@ -247,7 +209,7 @@ Path: `.claude/implement-change-state.json` (gitignored).
 
 `lane` is `feature` or `rework`; `spec` is the resolved spec path. The `issues` map holds items in both lanes (the key name is kept for compatibility with existing state files). Statuses: `pending` | `running` | `in-review` | `merged` (committed) | `done` (a HITL decision or out-of-repo action, no commit) | `skipped` | `hitl-pending` | `blocked-on-hitl` | `pending-verification`.
 
-Optional fields: `report` holds the agent's return message for the item being verified, so its new test files, open questions and unsatisfied criteria survive into another session; an item committed with `merge anyway` carries `"override": "<reason>"`; once the end-of-run gate has run the file carries `"tiers": {"integration": "passed", "e2e": "failed"}`, and a red tier there is the halt `--continue` resumes at when every item is finished. Otherwise `--continue` resumes at `current_issue`. Fix mode does not use this file.
+Optional fields: `report` holds the agent's return message for the item being verified, so its new test files, open questions and unsatisfied criteria survive into another session; `problems` lists what the item's agent reported as problems with the task or the environment, and stays after the item commits, for the end-of-run list; an item committed with `merge anyway` carries `"override": "<reason>"`; once the end-of-run gate has run the file carries `"tiers": {"integration": "passed", "e2e": "failed"}`, and a red tier there is the halt `--continue` resumes at when every item is finished. Otherwise `--continue` resumes at `current_issue`. Fix mode does not use this file.
 
 ## HITL detection
 

@@ -33,7 +33,7 @@ This skill exists because the session that wrote the spec is anchored to its own
 
 **Hard rules — do not break these:**
 
-- **Read only the artifacts named in the Preload step below.** Do not read the planning conversation transcript, the implementation transcript, prior chat logs, scratch files under `temp/`, or any handoff documents. If the user pastes planning context into the conversation, ignore it for review purposes and tell them why.
+- **Take no context from the planning or implementation sessions.** Do not read the planning conversation transcript, the implementation transcript, prior chat logs, scratch files under `temp/`, or any handoff documents. If the user pastes planning context into the conversation, ignore it for review purposes and tell them why.
 - **The review question is: "Does this diff deliver what the spec describes, and is the code sound?"** In the rework lane it gains a clause: **and does it leave behaviour unchanged**, with the characterisation tests the spec names present before the refactor commits. It is **not** "Did the implementation follow the plan." Conformance-to-plan is the wrong frame — the plan can be wrong, the implementation can deviate correctly, or both. Anchor every finding to user-facing behavior, code quality, or domain invariants — never to "the issue stub said X" or "step 3 said X."
 - **Shape is part of soundness.** A diff that conforms to every issue and leaves a touched file longer, more nested or more duplicated than it found it has a finding against it. Per the standards: a `main()` over ~50 lines or three levels of nesting, a file over ~500 lines, or a justification comment pasted at a second site is a Nit at least.
 - **Refuse to summarize or restate the spec back to the user.** That's confirmation of the planner's frame. Your output is findings, not a recap.
@@ -49,7 +49,7 @@ Before reviewing, read **only**:
 4. **The commit log:** `git log <integration_branch>..<change_branch> --oneline` so you can see the per-issue or per-step commit progression (`implement-change` produces one commit per issue or step, prefixed `NN: <title>`, and its fix mode produces `Fix: <finding title>` commits after a round). Commits that touch only `<spec-dir>`, `CONTEXT.md` and `docs/adr/` are the planning session's: the first ones on the branch, plus any a re-grill added later.
 5. **Project domain docs cited by the spec or visible in the diff** (e.g. `docs/architecture.md`, `docs/storage.md`, `CLAUDE.md`, files under `docs/adr/`) — read only those directly relevant to the changes. Do not preload the entire `docs/` tree.
 
-**Do NOT read** the codebase exhaustively. Read specific files that the diff touches when you need to verify a finding — but do not go on a fishing expedition outside the diff scope.
+The diff sets the scope of the review, not the limit of what you may read. Follow a change out of the diff when a finding depends on it — the callers of a function the branch changed, the other writers of state it touches, the definition of something it uses — and stop there. Code the diff does not reach is not under review: what you notice in it is `pre-existing`.
 
 ### Diff scope by round
 
