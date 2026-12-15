@@ -145,8 +145,8 @@ A clean round is one whose verdict is `merge-ready`: no re-grill findings, no bl
 branch introduced or made worse, no open questions. Findings that predate the branch and that it did
 not make worse never hold the verdict; they are listed as follow-ups. (The exception: what a rework
 ticket set out to fix.) Answers to questions, and findings you decide not to fix, are given in the
-reviewer session, which records them in the round. You can drop a finding during the round with a
-reason.
+reviewer session, which records them in the round, and in the spec where the answer belongs there. You
+can drop a finding during the round with a reason.
 
 **Sync before closing.** `develop` moves while you work. When a round is clean, merge the current
 `develop` into the change branch (`git fetch`, then `git merge origin/develop`, or your remote's

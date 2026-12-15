@@ -172,7 +172,7 @@ Because the working tree is the only place rejected work lives, an `abort` while
 - **Never start on a dirty working tree, and never on the integration branch.** Pre-flight halts before the first item.
 - **Never create the branch.** The planning session cut it; if it is missing, so is the spec.
 - **Never start a rework without step 0.** Characterisation tests come first or the run does not begin.
-- **Never commit a subagent's edit to a planning file.** The PRD, the issue stubs, `ticket.md`, `CONTEXT.md` and the ADRs change only in the planning session.
+- **Never commit a subagent's edit to a planning file.** The PRD, the issue stubs, `ticket.md`, `CONTEXT.md` and the ADRs change only in the planning session, or when `review-change` records the user's answer in the spec.
 - **Never let a subagent modify, weaken or delete step 0's tests or their fixtures.** If the diff of a later step touches them, halt — that is the refactor changing behaviour and hiding it.
 - **Serial, never parallel.** Even when multiple AFK items sit at the same dependency level, spawn them one at a time — each subagent must start from the *post-commit* state of the previous item.
 

@@ -46,7 +46,7 @@ Before reviewing, read **only**:
 1. **The spec**, per the lane resolved above — read in full.
 2. **Prior review rounds:** every `round-*.md` under `<spec-dir>/reviews/` — read each in full if present. This prevents re-flagging issues an earlier round already raised and is how multi-round review stays coherent without an MR thread.
 3. **The diff** — and this is where round 01 and later rounds differ. See "Diff scope by round" below.
-4. **The commit log:** `git log <integration_branch>..<change_branch> --oneline` so you can see the per-issue or per-step commit progression (`implement-change` produces one commit per issue or step, prefixed `NN: <title>`, and its fix mode produces `Fix: <finding title>` commits after a round). Commits that touch only `<spec-dir>`, `CONTEXT.md` and `docs/adr/` are the planning session's: the first ones on the branch, plus any a re-grill added later.
+4. **The commit log:** `git log <integration_branch>..<change_branch> --oneline` so you can see the per-issue or per-step commit progression (`implement-change` produces one commit per issue or step, prefixed `NN: <title>`, and its fix mode produces `Fix: <finding title>` commits after a round). Commits that touch only `<spec-dir>`, `CONTEXT.md` and `docs/adr/` are the planning session's — the first ones on the branch, plus any a re-grill added later — or a review round's recorded answers.
 5. **Project domain docs cited by the spec or visible in the diff** (e.g. `docs/architecture.md`, `docs/storage.md`, `CLAUDE.md`, files under `docs/adr/`) — read only those directly relevant to the changes. Do not preload the entire `docs/` tree.
 
 The diff sets the scope of the review, not the limit of what you may read. Follow a change out of the diff when a finding depends on it — the callers of a function the branch changed, the other writers of state it touches, the definition of something it uses — and stop there. Code the diff does not reach is not under review: what you notice in it is `pre-existing`.
@@ -63,11 +63,11 @@ The diff sets the scope of the review, not the limit of what you may read. Follo
 
 **Exclude `<spec-dir>` from the code diff** in every round (`git diff ... -- . ':(exclude)<spec-dir>'`). The change branch carries its own spec, because the planning session commits it there and not to the integration branch. The spec is what you review against, read in preload step 1, not a change under review.
 
-**Check the spec for drift, separately, in every round.** Because the spec lives on the branch, the implementer can edit the bar it is measured against. List the commits that touch it: `git log --first-parent --no-merges <integration_branch>..<change_branch> --oneline -- <spec-dir> CONTEXT.md docs/adr` (from round 02, `<last-reviewed-head>..<change_branch>`). The two flags keep the list to the branch's own commits: without them a sync merge adds every planning commit a teammate merged into the integration branch, and those would read as an amendment or as drift. What a sync merge itself did to these files shows in the sync round's `--remerge-diff`. A commit that touches only planning files is the planning session's, and what it wrote is the spec; `implement-change` never produces one, because it halts when a subagent edits the spec. A commit that changes the spec together with code or tests — an `NN:` item commit above all — is the implementation rewriting its own acceptance: read that commit's diff of `<spec-dir>`, review against the spec as it stood before it, and report the edit as a Blocking finding, or Re-grill if the edit records a decision the spec did not contain.
+**Check the spec for drift, separately, in every round.** Because the spec lives on the branch, the implementer can edit the bar it is measured against. List the commits that touch it: `git log --first-parent --no-merges <integration_branch>..<change_branch> --oneline -- <spec-dir> CONTEXT.md docs/adr` (from round 02, `<last-reviewed-head>..<change_branch>`). The two flags keep the list to the branch's own commits: without them a sync merge adds every planning commit a teammate merged into the integration branch, and those would read as an amendment or as drift. What a sync merge itself did to these files shows in the sync round's `--remerge-diff`. A commit that touches only planning files is the planning session's, or a review round's recorded answers, and what it wrote is the spec; `implement-change` never produces one, because it halts when a subagent edits the spec. A commit that changes the spec together with code or tests — an `NN:` item commit above all — is the implementation rewriting its own acceptance: read that commit's diff of `<spec-dir>`, review against the spec as it stood before it, and report the edit as a Blocking finding, or Re-grill if the edit records a decision the spec did not contain.
 
 `CONTEXT.md` and `docs/adr/` changes on the branch are planning decisions as well, when a planning-only commit made them. They stay in the diff so you can check the code against them, but a disagreement with what one of them decides is a Re-grill finding, never a Nit against the document. A change to either in an item or fix commit is spec drift, handled like an edit to the spec.
 
-**After a spec amendment — a full sweep, by default.** If the drift check above lists a planning-only commit after `<last-reviewed-head>`, a decision was reopened and the spec was amended. Code this round's delta does not touch was reviewed against the old decision, so run a round-01-style full sweep against the amended spec and record it in **Diff scope**. Findings an earlier round deferred as `downstream-of` a Re-grill are not carried over as they stood: the sweep re-derives them against the new spec. Two refinements. A `Close <name>` commit and its `Revert` cancel out and are not an amendment by themselves. And an amendment outranks a sync merge: if both happened since the last round, run the full sweep — its three-dot diff against the integration branch already leaves out what arrived — and record both in **Diff scope**.
+**After a spec amendment — a full sweep, by default.** If the drift check above lists a planning-only commit after `<last-reviewed-head>`, a decision was reopened and the spec was amended. Code this round's delta does not touch was reviewed against the old decision, so run a round-01-style full sweep against the amended spec and record it in **Diff scope**. Findings an earlier round deferred as `downstream-of` a Re-grill are not carried over as they stood: the sweep re-derives them against the new spec. Three refinements. A commit that only records answers given in a review round ("Record answers in the spec", below), and that the round names under "Resolved during review", is not an amendment: the next round stays narrowed. A `Close <name>` commit and its `Revert` cancel out and are not an amendment by themselves. And an amendment outranks a sync merge: if both happened since the last round, run the full sweep — its three-dot diff against the integration branch already leaves out what arrived — and record both in **Diff scope**.
 
 **Sync round — the last round, after the integration branch was merged in.** The integration branch moves while a change is in progress. Once a round is clean, the user merges it into the change branch and asks for one more round, so that what gets closed and sent to the merge request is the code as it will actually land. The sync is a **merge, never a rebase**: a rebase rewrites the `**Head reviewed:**` SHAs every later round narrows from. If the change branch already contains the integration branch (`git merge-base --is-ancestor <integration_branch> <change_branch>`) and no merge from it happened since the last round, there is nothing to sync and this is not a sync round. A sync merge that is clean and overlaps nothing the branch changed needs no round either: `close-change` checks that itself and accepts it. The sync round is for a merge with a conflict or an overlap.
 
@@ -163,6 +163,10 @@ Before drafting the file, walk the prior `round-*.md` files. For any finding tha
 Then, separately from the duplication check, record the outcome of the re-verification pass from the preload step: for each prior finding, whether it is addressed, partly addressed (say which half), still open, or closed by a decision the user took in conversation. That record is the "Carried over" section. A prior finding closed by a decision rather than by code belongs in "Resolved during review" instead, with the decision and its date.
 
 **Convergence check.** Before drafting, compare this round's `introduced` + `amplified` count against the prior rounds'. If it is not falling, say so in your scope message and name the reason — a Re-grill finding that was patched in-branch instead of routed to planning is the usual one, and it is worth calling out before the user pays for another round.
+
+### Record answers in the spec
+
+When the user answers a Question or takes a decision during the review, and the spec should say so, write it into the spec from this session: a few lines where the topic already lives, with who decided and the date. No trip through `grill-change` or `to-prd`. This covers only what the user decided here; a Re-grill finding still goes back to planning. Show the diff and commit it on its own, spec files only, once the user OKs it. Commit before writing the round, so that its **Head reviewed** is the head that includes the answer. Under "Resolved during review", say that the answer is recorded in the spec and where. Any code the answer calls for stays a finding.
 
 ### 5. Confirm before writing the file
 
@@ -260,8 +264,8 @@ If the user says `hold` or asks for revisions, do not write — wait for further
 
 ## Hard constraints
 
-- **Never modify code.** This skill writes one file under `<spec-dir>/reviews/` and nothing else.
-- **Never commit, push, merge, or rebase.** The round file is local and gitignored; nobody commits it.
+- **Never modify code.** This skill writes one file under `<spec-dir>/reviews/`, and the user's answers into the spec ("Record answers in the spec"), and nothing else.
+- **Never push, merge, or rebase, and commit only recorded answers, on the user's OK.** The round file is local and gitignored; nobody commits it.
 - **Never read planning or implementation transcripts.** See cold-reviewer discipline above.
 - **Never invent file paths, function names, or invariants.** If the diff references something you can't verify, flag it as a question.
 - **Never collapse findings to save space.** One finding per item; the structure is the point.
@@ -283,7 +287,7 @@ If the user says `hold` or asks for revisions, do not write — wait for further
 |---|---|
 | `write` / `write the findings` | Write the drafted findings to the next `round-NN.md`. Print path and verdict. |
 | `skip blocking #N` / `skip nit #N` / `skip regrill #N` | Drop the named finding from the draft and re-derive the verdict without it. Ask for the reason and record it under "Resolved during review". Re-show the updated list. |
-| `answer Q#: <text>` | Record the user's answer to a Question under "Resolved during review" and re-derive the verdict without it. |
+| `answer Q#: <text>` | Record the user's answer to a Question under "Resolved during review", and in the spec where it belongs there, and re-derive the verdict without it. |
 | `regrill #N` | Reclassify a Blocking finding as Re-grill. Re-tag every remaining finding `independent-of` / `downstream-of` it, and switch the verdict to `needs-decision`. |
 | `blocking #N` | Reclassify a Re-grill finding down to Blocking — the user is saying the decision is already taken. Record the decision under "Resolved during review". |
 | `pre-existing #N` / `introduced #N` / `amplified #N` | Correct a finding's provenance tag, then re-derive the verdict under the provenance rule. |
@@ -296,7 +300,7 @@ If the user says `hold` or asks for revisions, do not write — wait for further
 
 ## Output
 
-This skill writes **only** `<spec-dir>/reviews/round-NN.md`. It does not modify code, does not modify the spec, does not commit or push, and does not talk to any external service.
+This skill writes `<spec-dir>/reviews/round-NN.md`, and the user's answers into the spec. It does not modify code, does not push, and does not talk to any external service.
 
 ## Future evolution
 
